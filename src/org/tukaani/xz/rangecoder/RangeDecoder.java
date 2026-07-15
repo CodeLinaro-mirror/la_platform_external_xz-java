@@ -1,12 +1,7 @@
-/*
- * RangeDecoder
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.rangecoder;
 
@@ -25,8 +20,7 @@ public abstract class RangeDecoder extends RangeCoder {
         int bound = (range >>> BIT_MODEL_TOTAL_BITS) * prob;
         int bit;
 
-        // Compare code and bound as if they were unsigned 32-bit integers.
-        if ((code ^ 0x80000000) < (bound ^ 0x80000000)) {
+        if (Integer.compareUnsigned(code, bound) < 0) {
             range = bound;
             probs[index] = (short)(
                     prob + ((BIT_MODEL_TOTAL - prob) >>> MOVE_BITS));

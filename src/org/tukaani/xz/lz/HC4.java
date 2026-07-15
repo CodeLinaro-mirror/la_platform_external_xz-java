@@ -1,17 +1,13 @@
-/*
- * Hash Chain match finder with 2-, 3-, and 4-byte hashing
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.lz;
 
 import org.tukaani.xz.ArrayCache;
 
+// Hash Chain match finder with 2-, 3-, and 4-byte hashing
 final class HC4 extends LZEncoder {
     private final Hash234 hash;
     private final int[] chain;
@@ -31,7 +27,7 @@ final class HC4 extends LZEncoder {
 
     /**
      * Creates a new LZEncoder with the HC4 match finder.
-     * See <code>LZEncoder.getInstance</code> for parameter descriptions.
+     * See {@code LZEncoder.getInstance} for parameter descriptions.
      */
     HC4(int dictSize, int beforeSizeMin, int readAheadMax,
             int niceLen, int matchLenMax, int depthLimit,
@@ -46,7 +42,7 @@ final class HC4 extends LZEncoder {
         chain = arrayCache.getIntArray(cyclicSize, false);
         lzPos = cyclicSize;
 
-        // Substracting 1 because the shortest match that this match
+        // Subtracting 1 because the shortest match that this match
         // finder can find is 2 bytes, so there's no need to reserve
         // space for one-byte matches.
         matches = new Matches(niceLen - 1);
@@ -57,6 +53,7 @@ final class HC4 extends LZEncoder {
         this.depthLimit = (depthLimit > 0) ? depthLimit : 4 + niceLen / 4;
     }
 
+    @Override
     public void putArraysToCache(ArrayCache arrayCache) {
         arrayCache.putArray(chain);
         hash.putArraysToCache(arrayCache);
@@ -87,6 +84,7 @@ final class HC4 extends LZEncoder {
         return avail;
     }
 
+    @Override
     public Matches getMatches() {
         matches.count = 0;
         int matchLenLimit = matchLenMax;
@@ -136,10 +134,8 @@ final class HC4 extends LZEncoder {
 
         // If a match was found, see how long it is.
         if (matches.count > 0) {
-            while (lenBest < matchLenLimit && buf[readPos + lenBest - delta2]
-                                              == buf[readPos + lenBest])
-                ++lenBest;
-
+            lenBest = MatchLength.getLen(buf, readPos, delta2,
+                                         lenBest, matchLenLimit);
             matches.len[matches.count - 1] = lenBest;
 
             // Return if it is long enough (niceLen or reached the end of
@@ -173,10 +169,8 @@ final class HC4 extends LZEncoder {
             if (buf[readPos + lenBest - delta] == buf[readPos + lenBest]
                     && buf[readPos - delta] == buf[readPos]) {
                 // Calculate the length of the match.
-                int len = 0;
-                while (++len < matchLenLimit)
-                    if (buf[readPos + len - delta] != buf[readPos + len])
-                        break;
+                int len = MatchLength.getLen(buf, readPos, delta,
+                                             1, matchLenLimit);
 
                 // Use the match if and only if it is better than the longest
                 // match found so far.
@@ -195,6 +189,7 @@ final class HC4 extends LZEncoder {
         }
     }
 
+    @Override
     public void skip(int len) {
         assert len >= 0;
 

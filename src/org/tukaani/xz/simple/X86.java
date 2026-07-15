@@ -1,15 +1,13 @@
-/*
- * BCJ filter for x86 instructions
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.simple;
 
+import org.tukaani.xz.common.ByteArrayView;
+
+// BCJ filter for x86 instructions
 public final class X86 implements SimpleFilter {
     private static final boolean[] MASK_TO_ALLOWED_STATUS
             = {true, true, true, false, true, false, false, false};
@@ -30,6 +28,7 @@ public final class X86 implements SimpleFilter {
         pos = startPos + 5;
     }
 
+    @Override
     public int code(byte[] buf, int off, int len) {
         int prevPos = off - 1;
         int end = off + len - 5;
@@ -57,10 +56,7 @@ public final class X86 implements SimpleFilter {
             prevPos = i;
 
             if (test86MSByte(buf[i + 4])) {
-                int src = (buf[i + 1] & 0xFF)
-                          | ((buf[i + 2] & 0xFF) << 8)
-                          | ((buf[i + 3] & 0xFF) << 16)
-                          | ((buf[i + 4] & 0xFF) << 24);
+                int src = ByteArrayView.getIntLE(buf, i + 1);
                 int dest;
                 while (true) {
                     if (isEncoder)
@@ -78,10 +74,11 @@ public final class X86 implements SimpleFilter {
                     src = dest ^ ((1 << (32 - index)) - 1);
                 }
 
-                buf[i + 1] = (byte)dest;
-                buf[i + 2] = (byte)(dest >>> 8);
-                buf[i + 3] = (byte)(dest >>> 16);
-                buf[i + 4] = (byte)(~(((dest >>> 24) & 1) - 1));
+                // Sign extend bit 24 to bits [31:24].
+                dest <<= 7;
+                dest >>= 7;
+
+                ByteArrayView.setIntLE(buf, i + 1, dest);
                 i += 4;
             } else {
                 prevMask = (prevMask << 1) | 1;

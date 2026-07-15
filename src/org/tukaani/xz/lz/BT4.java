@@ -1,17 +1,13 @@
-/*
- * Binary Tree match finder with 2-, 3-, and 4-byte hashing
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.lz;
 
 import org.tukaani.xz.ArrayCache;
 
+// Binary Tree match finder with 2-, 3-, and 4-byte hashing
 final class BT4 extends LZEncoder {
     private final Hash234 hash;
     private final int[] tree;
@@ -38,7 +34,7 @@ final class BT4 extends LZEncoder {
         hash = new Hash234(dictSize, arrayCache);
         tree = arrayCache.getIntArray(cyclicSize * 2, false);
 
-        // Substracting 1 because the shortest match that this match
+        // Subtracting 1 because the shortest match that this match
         // finder can find is 2 bytes, so there's no need to reserve
         // space for one-byte matches.
         matches = new Matches(niceLen - 1);
@@ -46,6 +42,7 @@ final class BT4 extends LZEncoder {
         this.depthLimit = depthLimit > 0 ? depthLimit : 16 + niceLen / 2;
     }
 
+    @Override
     public void putArraysToCache(ArrayCache arrayCache) {
         arrayCache.putArray(tree);
         hash.putArraysToCache(arrayCache);
@@ -70,6 +67,7 @@ final class BT4 extends LZEncoder {
         return avail;
     }
 
+    @Override
     public Matches getMatches() {
         matches.count = 0;
 
@@ -118,10 +116,8 @@ final class BT4 extends LZEncoder {
 
         // If a match was found, see how long it is.
         if (matches.count > 0) {
-            while (lenBest < matchLenLimit && buf[readPos + lenBest - delta2]
-                                              == buf[readPos + lenBest])
-                ++lenBest;
-
+            lenBest = MatchLength.getLen(buf, readPos, delta2,
+                                         lenBest, matchLenLimit);
             matches.len[matches.count - 1] = lenBest;
 
             // Return if it is long enough (niceLen or reached the end of
@@ -161,9 +157,8 @@ final class BT4 extends LZEncoder {
             int len = Math.min(len0, len1);
 
             if (buf[readPos + len - delta] == buf[readPos + len]) {
-                while (++len < matchLenLimit)
-                    if (buf[readPos + len - delta] != buf[readPos + len])
-                        break;
+                len = MatchLength.getLen(buf, readPos, delta,
+                                         len + 1, matchLenLimit);
 
                 if (len > lenBest) {
                     lenBest = len;
@@ -219,13 +214,13 @@ final class BT4 extends LZEncoder {
                 // No need to look for longer matches than niceLenLimit
                 // because we only are updating the tree, not returning
                 // matches found to the caller.
-                do {
-                    if (++len == niceLenLimit) {
-                        tree[ptr1] = tree[pair];
-                        tree[ptr0] = tree[pair + 1];
-                        return;
-                    }
-                } while (buf[readPos + len - delta] == buf[readPos + len]);
+                len = MatchLength.getLen(buf, readPos, delta,
+                                         len + 1, niceLenLimit);
+                if (len == niceLenLimit) {
+                    tree[ptr1] = tree[pair];
+                    tree[ptr0] = tree[pair + 1];
+                    return;
+                }
             }
 
             if ((buf[readPos + len - delta] & 0xFF)
@@ -243,6 +238,7 @@ final class BT4 extends LZEncoder {
         }
     }
 
+    @Override
     public void skip(int len) {
         while (len-- > 0) {
             int niceLenLimit = niceLen;

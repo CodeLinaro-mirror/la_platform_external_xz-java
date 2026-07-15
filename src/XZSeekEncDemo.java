@@ -1,17 +1,12 @@
-/*
- * XZSeekEncDemo
- *
- * Author: Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 import java.io.*;
 import org.tukaani.xz.*;
 
 /**
- * Compresses a single file from standard input to standard ouput into
+ * Compresses a single file from standard input to standard output into
  * a random-accessible .xz file.
  * <p>
  * Arguments: [preset [block size]]

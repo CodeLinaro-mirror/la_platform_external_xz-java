@@ -1,12 +1,7 @@
-/*
- * LZMAOutputStream
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz;
 
@@ -120,9 +115,9 @@ public class LZMAOutputStream extends FinishableOutputStream {
      *                          is used here as is for LZMA2
      *
      * @param       inputSize   uncompressed size of the data to be compressed;
-     *                          use <code>-1</code> when unknown
+     *                          use {@code -1} when unknown
      *
-     * @throws      IOException may be thrown from <code>out</code>
+     * @throws      IOException may be thrown from {@code out}
      */
     public LZMAOutputStream(OutputStream out, LZMA2Options options,
                             long inputSize)
@@ -134,8 +129,8 @@ public class LZMAOutputStream extends FinishableOutputStream {
      * Creates a new compressor for the legacy .lzma file format.
      * <p>
      * This is identical to
-     * <code>LZMAOutputStream(OutputStream, LZMA2Options, long)</code>
-     * except that this also takes the <code>arrayCache</code> argument.
+     * {@code LZMAOutputStream(OutputStream, LZMA2Options, long)}
+     * except that this also takes the {@code arrayCache} argument.
      *
      * @param       out         output stream to which the compressed data
      *                          will be written
@@ -144,11 +139,11 @@ public class LZMAOutputStream extends FinishableOutputStream {
      *                          is used here as is for LZMA2
      *
      * @param       inputSize   uncompressed size of the data to be compressed;
-     *                          use <code>-1</code> when unknown
+     *                          use {@code -1} when unknown
      *
      * @param       arrayCache  cache to be used for allocating large arrays
      *
-     * @throws      IOException may be thrown from <code>out</code>
+     * @throws      IOException may be thrown from {@code out}
      *
      * @since 1.7
      */
@@ -175,7 +170,7 @@ public class LZMAOutputStream extends FinishableOutputStream {
      * @param       useEndMarker
      *                          if end of stream marker should be written
      *
-     * @throws      IOException may be thrown from <code>out</code>
+     * @throws      IOException may be thrown from {@code out}
      */
     public LZMAOutputStream(OutputStream out, LZMA2Options options,
                             boolean useEndMarker) throws IOException {
@@ -186,8 +181,8 @@ public class LZMAOutputStream extends FinishableOutputStream {
      * Creates a new compressor for raw LZMA (also known as LZMA1) stream.
      * <p>
      * This is identical to
-     * <code>LZMAOutputStream(OutputStream, LZMA2Options, boolean)</code>
-     * except that this also takes the <code>arrayCache</code> argument.
+     * {@code LZMAOutputStream(OutputStream, LZMA2Options, boolean)}
+     * except that this also takes the {@code arrayCache} argument.
      *
      * @param       out         output stream to which the compressed data
      *                          will be written
@@ -200,7 +195,7 @@ public class LZMAOutputStream extends FinishableOutputStream {
      *
      * @param       arrayCache  cache to be used for allocating large arrays
      *
-     * @throws      IOException may be thrown from <code>out</code>
+     * @throws      IOException may be thrown from {@code out}
      *
      * @since 1.7
      */
@@ -228,11 +223,13 @@ public class LZMAOutputStream extends FinishableOutputStream {
         return currentUncompressedSize;
     }
 
+    @Override
     public void write(int b) throws IOException {
         tempBuf[0] = (byte)b;
         write(tempBuf, 0, 1);
     }
 
+    @Override
     public void write(byte[] buf, int off, int len) throws IOException {
         if (off < 0 || len < 0 || off + len < 0 || off + len > buf.length)
             throw new IndexOutOfBoundsException();
@@ -266,6 +263,7 @@ public class LZMAOutputStream extends FinishableOutputStream {
     /**
      * Flushing isn't supported and will throw XZIOException.
      */
+    @Override
     public void flush() throws IOException {
         throw new XZIOException("LZMAOutputStream does not support flushing");
     }
@@ -273,6 +271,7 @@ public class LZMAOutputStream extends FinishableOutputStream {
     /**
      * Finishes the stream without closing the underlying OutputStream.
      */
+    @Override
     public void finish() throws IOException {
         if (!finished) {
             if (exception != null)
@@ -309,6 +308,7 @@ public class LZMAOutputStream extends FinishableOutputStream {
     /**
      * Finishes the stream and closes the underlying OutputStream.
      */
+    @Override
     public void close() throws IOException {
         if (out != null) {
             try {

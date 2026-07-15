@@ -1,11 +1,6 @@
-/*
- * UncompressedLZMA2OutputStream
- *
- * Author: Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 package org.tukaani.xz;
 
@@ -41,18 +36,19 @@ class UncompressedLZMA2OutputStream extends FinishableOutputStream {
         outData = new DataOutputStream(out);
 
         // We only allocate one array from the cache. We will call
-        // putArray directly in writeEndMarker and thus we don't use
-        // ResettableArrayCache here.
+        // putArray in writeEndMarker.
         this.arrayCache = arrayCache;
         uncompBuf = arrayCache.getByteArray(
                 LZMA2OutputStream.COMPRESSED_SIZE_MAX, false);
     }
 
+    @Override
     public void write(int b) throws IOException {
         tempBuf[0] = (byte)b;
         write(tempBuf, 0, 1);
     }
 
+    @Override
     public void write(byte[] buf, int off, int len) throws IOException {
         if (off < 0 || len < 0 || off + len < 0 || off + len > buf.length)
             throw new IndexOutOfBoundsException();
@@ -67,12 +63,22 @@ class UncompressedLZMA2OutputStream extends FinishableOutputStream {
             while (len > 0) {
                 int copySize = Math.min(LZMA2OutputStream.COMPRESSED_SIZE_MAX
                                         - uncompPos, len);
-                System.arraycopy(buf, off, uncompBuf, uncompPos, copySize);
-                len -= copySize;
-                uncompPos += copySize;
 
-                if (uncompPos == LZMA2OutputStream.COMPRESSED_SIZE_MAX)
-                    writeChunk();
+                if (copySize == LZMA2OutputStream.COMPRESSED_SIZE_MAX) {
+                    // Copy 64 KiB directly from buf to the output stream.
+                    assert(uncompPos == 0);
+                    writeChunk(buf, off, copySize);
+                } else {
+                    // Copy to uncompBuf and flush 64 KiB at a time
+                    // to the output stream.
+                    System.arraycopy(buf, off, uncompBuf, uncompPos, copySize);
+                    uncompPos += copySize;
+                    if (uncompPos == LZMA2OutputStream.COMPRESSED_SIZE_MAX)
+                        writeChunk();
+                }
+
+                off += copySize;
+                len -= copySize;
             }
         } catch (IOException e) {
             exception = e;
@@ -81,10 +87,14 @@ class UncompressedLZMA2OutputStream extends FinishableOutputStream {
     }
 
     private void writeChunk() throws IOException {
-        outData.writeByte(dictResetNeeded ? 0x01 : 0x02);
-        outData.writeShort(uncompPos - 1);
-        outData.write(uncompBuf, 0, uncompPos);
+        writeChunk(uncompBuf, 0, uncompPos);
         uncompPos = 0;
+    }
+
+    private void writeChunk(byte[] buf, int off, int len) throws IOException {
+        outData.writeByte(dictResetNeeded ? 0x01 : 0x02);
+        outData.writeShort(len - 1);
+        outData.write(buf, off, len);
         dictResetNeeded = false;
     }
 
@@ -109,6 +119,7 @@ class UncompressedLZMA2OutputStream extends FinishableOutputStream {
         arrayCache.putArray(uncompBuf);
     }
 
+    @Override
     public void flush() throws IOException {
         if (exception != null)
             throw exception;
@@ -127,6 +138,7 @@ class UncompressedLZMA2OutputStream extends FinishableOutputStream {
         }
     }
 
+    @Override
     public void finish() throws IOException {
         if (!finished) {
             writeEndMarker();
@@ -140,6 +152,7 @@ class UncompressedLZMA2OutputStream extends FinishableOutputStream {
         }
     }
 
+    @Override
     public void close() throws IOException {
         if (out != null) {
             if (!finished) {

@@ -1,51 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- SPDX-FileCopyrightText: The XZ for Java authors and contributors -->
+<!-- SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org> -->
 
-<!--
-    build.xml
-
-    Author: Lasse Collin <lasse.collin@tukaani.org>
-
-    This file has been put into the public domain.
-    You can do whatever you want with this file.
--->
-
-<project name="XZ" default="jar">
+<project name="XZ" default="jar"
+         xmlns:if="ant:if" xmlns:unless="ant:unless">
 
     <property file="build.properties"/>
 
+    <tstamp>
+        <format property="timestamp" pattern="yyyy-MM-dd'T'HH:mm:ssXXX"/>
+    </tstamp>
+
     <target name="clean"
-            description="Deletes generated files except 'extdoc'">
+            description="Deletes all generated files">
         <delete dir="${build_dir}"/>
     </target>
 
-    <target name="distclean" depends="clean"
-            description="Deletes all generated files">
-        <delete dir="extdoc"/>
-    </target>
-
-    <target name="dist" description="Creates a source package (.zip)">
+    <target name="dist"
+            description="Creates a source package (.zip) using 'git archive'">
         <mkdir dir="${dist_dir}"/>
-        <zip destfile="${dist_file}">
-            <fileset dir="." includesfile="fileset-misc.txt"/>
-            <fileset dir="." includesfile="fileset-src.txt"/>
-            <fileset dir="." includesfile="fileset-src9.txt"/>
-        </zip>
+        <exec output="${dist_file}" logError="true" failonerror="true"
+              executable="git">
+            <arg line="archive --format=zip -9 HEAD"/>
+        </exec>
     </target>
 
     <target name="doc"
             description="Generates HTML documentation with javadoc">
         <mkdir dir="${doc_dir}"/>
-        <mkdir dir="${extdoc_dir}"/>
-        <!-- Ant 1.10.9 doesn't recognize element-list. To workaround this
-             we rename element-list to package-list when downloading.
-             javadoc from Java 15 seems to be fine with this hack. -->
-        <get src="${extdoc_url}/${extdoc_file}"
-             dest="${extdoc_dir}/package-list" skipexisting="true"/>
         <javadoc sourcepath="${src_dir}" destdir="${doc_dir}"
+                 failonerror="true"
                  packagenames="org.tukaani.xz"
-                 windowtitle="XZ data compression"
-                 nodeprecatedlist="true" nohelp="true"
-                 linkoffline="${extdoc_url} ${extdoc_dir}"/>
+                 windowtitle="${title}"
+                 nodeprecatedlist="true" nohelp="true">
+            <arg value="-notimestamp"/>
+            <!-- javadoc's -locale option is buggy in OpenJDK 11/17/22.
+                 In OpenJDK 8 it works. Overriding JVM's default locale
+                 works with all versions, so do that instead of using
+                 locale="en" or locale="en_US". See:
+                 https://bugs.openjdk.org/browse/JDK-8222793 -->
+            <arg if:true="${javadoc_english}"
+                 line="-J-Duser.language=en -J-Duser.country=US"/>
+        </javadoc>
     </target>
 
     <target name="compile" description="Compiles the classes">
@@ -57,125 +54,104 @@
                includesfile="fileset-src.txt"
                excludes="**/package-info.java">
             <compilerarg compiler="modern" line="-Xlint -Xlint:-options"/>
+            <compilerarg compiler="modern" line="-implicit:none"/>
         </javac>
 
-        <!-- Build Java 9 files only if sourcever9 is set: -->
-        <mkdir dir="${classes9_dir}"/>
-        <condition property="exclude_java9" value="**">
-            <not><isset property="sourcever9"/></not>
-        </condition>
-
-        <!-- Regular Java 9 files excluding module-info.java: -->
-        <javac srcdir="." sourcepath="${src_dir}"
-               destdir="${classes9_dir}"
-               classpath="${classes_dir}"
-               includeAntRuntime="false" debug="${debug}"
-               release="${sourcever9}"
-               includesfile="fileset-src9.txt"
-               excludes="${exclude_java9} **/module-info.java">
-            <compilerarg compiler="modern" line="-Xlint"/>
-        </javac>
-
-        <!-- module-info.java needs special treatment because it wants to
-             be on the source path and also see source files from the
-             package being exported. -->
-        <javac srcdir="." sourcepath="${src9_dir}:${src_dir}"
+        <mkdir unless:true="${java8only}" dir="${classes9_dir}"/>
+        <javac unless:true="${java8only}"
+               srcdir="." sourcepath="${src9_dir}:${src_dir}"
                destdir="${classes9_dir}"
                includeAntRuntime="false" debug="${debug}"
                release="${sourcever9}"
-               includes="src9/module-info.java"
-               excludes="${exclude_java9}">
+               includesfile="fileset-src9.txt">
             <compilerarg compiler="modern" line="-Xlint"/>
+            <compilerarg compiler="modern" line="-implicit:none"/>
         </javac>
     </target>
 
-    <target name="jar" depends="compile"
+    <target name="manifest">
+        <mkdir dir="${manifest_dir}"/>
+
+        <manifest file="${manifest_base}">
+            <!-- The exact Ant version used for the build shouldn't make
+                 any difference in the produced files, so don't let it
+                 affect the manifest either. -->
+            <attribute name="Ant-Version" value="Intentionally omitted"
+                       if:true="${manifest_cleanup}"/>
+
+            <!-- Compiler output varies between major OpenJDK releases but
+                 it can be stable between minor releases, thus the minor
+                 version information can be annoying for reproducible builds.
+                 java.specification.version contains only the major version.
+                 It's already used by Maven Archiver for Build-Jdk-Spec. -->
+            <attribute name="Created-By" value="${java.specification.version}"
+                       if:true="${manifest_cleanup}"/>
+
+            <!-- Unconditionally add Build-Jdk-Spec too because its real-world
+                 use is more clearly defined than that of Created-By. -->
+            <attribute name="Build-Jdk-Spec"
+                       value="${java.specification.version}"/>
+        </manifest>
+    </target>
+
+    <target name="jar" depends="compile, manifest"
             description="Creates JAR packages">
         <mkdir dir="${jar_dir}"/>
 
-        <jar destfile="${jar_dir}/xz.jar">
+        <jar destfile="${jar_dir}/xz.jar" modificationtime="${timestamp}"
+             manifest="${manifest_base}">
             <fileset dir="${classes_dir}" includes="org/tukaani/xz/**"/>
-            <zipfileset prefix="META-INF/versions/9/" dir="${classes9_dir}"/>
+            <zipfileset prefix="META-INF/versions/9/" dir="${classes9_dir}"
+                        unless:true="${java8only}"/>
             <manifest>
                 <attribute name="Implementation-Title" value="${title}"/>
                 <attribute name="Implementation-Version" value="${version}"/>
                 <attribute name="Implementation-URL" value="${homepage}"/>
                 <attribute name="Sealed" value="true"/>
-                <attribute name="Multi-Release" value="true"/>
-                <!-- Attributes required for OSGi bundles. -->
+                <attribute name="Multi-Release" value="true"
+                           unless:true="${java8only}"/>
+                <!-- Attributes for OSGi bundles: -->
                 <attribute name="Bundle-ManifestVersion" value="2"/>
                 <attribute name="Bundle-SymbolicName" value="org.tukaani.xz"/>
                 <attribute name="Bundle-Version" value="${version}"/>
                 <attribute name="Export-Package" value="org.tukaani.xz"/>
                 <attribute name="Bundle-Name" value="${title}"/>
-                <attribute name="Bundle-DocURL" value="${homepage}"/>
+                <attribute name="Bundle-DocURL" value="${doc_url}"/>
+                <attribute name="Bundle-Copyright"
+                           value="The XZ for Java authors and contributors"/>
+                <attribute name="Bundle-License" value="0BSD"/>
             </manifest>
         </jar>
 
-        <jar destfile="${jar_dir}/TestAllocSpeed.jar" basedir="${classes_dir}"
-             includes="TestAllocSpeed.class">
-            <manifest>
-                <attribute name="Main-Class" value="TestAllocSpeed"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
+        <macrodef name="jar.program">
+            <attribute name="name"/>
+            <sequential>
+                <jar destfile="${jar_dir}/@{name}.jar"
+                     modificationtime="${timestamp}"
+                     manifest="${manifest_base}"
+                     basedir="${classes_dir}"
+                     includes="@{name}.class">
+                    <manifest>
+                        <attribute name="Main-Class" value="@{name}"/>
+                        <attribute name="Class-Path" value="xz.jar"/>
+                    </manifest>
+                </jar>
+            </sequential>
+        </macrodef>
 
-        <jar destfile="${jar_dir}/XZEncDemo.jar" basedir="${classes_dir}"
-             includes="XZEncDemo.class">
-            <manifest>
-                <attribute name="Main-Class" value="XZEncDemo"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
-
-        <jar destfile="${jar_dir}/XZDecDemo.jar" basedir="${classes_dir}"
-             includes="XZDecDemo.class">
-            <manifest>
-                <attribute name="Main-Class" value="XZDecDemo"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
-
-        <jar destfile="${jar_dir}/XZSeekEncDemo.jar" basedir="${classes_dir}"
-             includes="XZSeekEncDemo.class">
-            <manifest>
-                <attribute name="Main-Class" value="XZSeekEncDemo"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
-
-        <jar destfile="${jar_dir}/XZSeekDecDemo.jar" basedir="${classes_dir}"
-             includes="XZSeekDecDemo.class">
-            <manifest>
-                <attribute name="Main-Class" value="XZSeekDecDemo"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
-
-        <jar destfile="${jar_dir}/LZMAEncDemo.jar" basedir="${classes_dir}"
-             includes="LZMAEncDemo.class">
-            <manifest>
-                <attribute name="Main-Class" value="LZMAEncDemo"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
-
-        <jar destfile="${jar_dir}/LZMADecDemo.jar" basedir="${classes_dir}"
-             includes="LZMADecDemo.class">
-            <manifest>
-                <attribute name="Main-Class" value="LZMADecDemo"/>
-                <attribute name="Class-Path" value="xz.jar"/>
-            </manifest>
-        </jar>
+        <jar.program name="TestAllocSpeed"/>
+        <jar.program name="XZEncDemo"/>
+        <jar.program name="XZDecDemo"/>
+        <jar.program name="XZSeekEncDemo"/>
+        <jar.program name="XZSeekDecDemo"/>
+        <jar.program name="LZMAEncDemo"/>
+        <jar.program name="LZMADecDemo"/>
     </target>
 
-    <!-- It's an ugly quick hack. Maybe some day there will be a cleaner
-         version (e.g. by using Maven). -->
-    <target name="maven" depends="dist, doc, jar"
-            description="Creates the files for a Maven repository">
-        <mkdir dir="${maven_dir}"/>
+    <target name="pom" description="Creates xz.pom for a Maven repository">
+        <mkdir dir="${pom_dir}"/>
 
-        <copy file="${pom_template}" tofile="${maven_dir}/xz-${version}.pom"
+        <copy file="${pom_template}" tofile="${pom_dir}/xz.pom"
               overwrite="true">
             <filterset>
                 <filter token="VERSION" value="${version}"/>
@@ -183,14 +159,26 @@
                 <filter token="HOMEPAGE" value="${homepage}"/>
             </filterset>
         </copy>
+    </target>
+
+    <target name="maven" depends="pom, manifest, doc, jar"
+            description="Creates POM and JAR files for a Maven repository">
+        <mkdir dir="${maven_dir}"/>
+
+        <copy file="${pom_dir}/xz.pom" tofile="${maven_dir}/xz-${version}.pom"
+              preservelastmodified="true" overwrite="true"/>
 
         <copy file="${jar_dir}/xz.jar" tofile="${maven_dir}/xz-${version}.jar"
               preservelastmodified="true" overwrite="true"/>
 
         <jar destfile="${maven_dir}/xz-${version}-javadoc.jar"
+             modificationtime="${timestamp}"
+             manifest="${manifest_base}"
              basedir="${doc_dir}"/>
 
-        <jar destfile="${maven_dir}/xz-${version}-sources.jar">
+        <jar destfile="${maven_dir}/xz-${version}-sources.jar"
+             modificationtime="${timestamp}"
+             manifest="${manifest_base}">
             <fileset dir="${src_dir}" includes="org/tukaani/xz/**"/>
             <zipfileset prefix="META-INF/versions/9/" dir="${src9_dir}"/>
         </jar>

@@ -1,16 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<!--
-    Author: Lasse Collin <lasse.collin@tukaani.org>
-
-    This file has been put into the public domain.
-    You can do whatever you want with this file.
--->
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- SPDX-FileCopyrightText: The XZ for Java authors and contributors -->
+<!-- SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org> -->
 
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
@@ -25,15 +21,14 @@
 
     <licenses>
         <license>
-            <name>Public Domain</name>
-            <comments>You can do whatever you want with this package.</comments>
+            <name>0BSD</name>
             <distribution>repo</distribution>
         </license>
     </licenses>
 
     <scm>
-        <url>https://git.tukaani.org/?p=xz-java.git</url>
-        <connection>scm:git:https://git.tukaani.org/xz-java.git</connection>
+        <url>https://github.com/tukaani-project/xz-java</url>
+        <connection>scm:git:https://github.com/tukaani-project/xz-java</connection>
     </scm>
 
     <developers>
@@ -51,7 +46,7 @@
                  marked as a <contributor> even though XZ for Java simply
                  couldn't exist without Igor Pavlov's code. -->
             <name>Igor Pavlov</name>
-            <url>http://7-zip.org/</url>
+            <url>https://7-zip.org/</url>
         </contributor>
 
         <contributor>

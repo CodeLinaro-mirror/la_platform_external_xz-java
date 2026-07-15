@@ -1,15 +1,11 @@
-/*
- * BCJ filter for Itanium (IA-64) instructions
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.simple;
 
+// BCJ filter for Itanium (IA-64) instructions
 public final class IA64 implements SimpleFilter {
     private static final int[] BRANCH_TABLE = {
             0, 0, 0, 0, 0, 0, 0, 0,
@@ -25,6 +21,7 @@ public final class IA64 implements SimpleFilter {
         pos = startPos;
     }
 
+    @Override
     public int code(byte[] buf, int off, int len) {
         int end = off + len - 16;
         int i;
@@ -66,7 +63,7 @@ public final class IA64 implements SimpleFilter {
                 instrNorm |= (dest & 0x0FFFFFL) << 13;
                 instrNorm |= (dest & 0x100000L) << (36 - 20);
 
-                instr &= (1 << bitRes) - 1;
+                instr &= (1L << bitRes) - 1;
                 instr |= instrNorm << bitRes;
 
                 for (int j = 0; j < 6; ++j)

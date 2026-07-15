@@ -1,12 +1,7 @@
-/*
- * RangeEncoder
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.rangecoder;
 
@@ -72,7 +67,7 @@ public abstract class RangeEncoder extends RangeCoder {
         // RangeEncoderToBuffer.finish() needs a return value to tell
         // how big the finished buffer is. RangeEncoderToStream has no
         // buffer and thus no return value is needed. Here we use a dummy
-        // value which can be overriden in RangeEncoderToBuffer.finish().
+        // value which can be overridden in RangeEncoderToBuffer.finish().
         return -1;
     }
 
