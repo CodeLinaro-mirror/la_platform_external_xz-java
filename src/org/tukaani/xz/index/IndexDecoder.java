@@ -1,11 +1,6 @@
-/*
- * IndexDecoder
- *
- * Author: Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 package org.tukaani.xz.index;
 
@@ -19,7 +14,7 @@ import org.tukaani.xz.CorruptedInputException;
 import org.tukaani.xz.MemoryLimitException;
 import org.tukaani.xz.UnsupportedOptionsException;
 
-public class IndexDecoder extends IndexBase {
+public final class IndexDecoder extends IndexBase {
     private final StreamFlags streamFlags;
     private final long streamPadding;
     private final int memoryUsage;

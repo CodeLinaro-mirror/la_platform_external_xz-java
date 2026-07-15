@@ -1,12 +1,7 @@
-/*
- * LZDecoder
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.lz;
 
@@ -28,6 +23,15 @@ public final class LZDecoder {
     public LZDecoder(int dictSize, byte[] presetDict, ArrayCache arrayCache) {
         bufSize = dictSize;
         buf = arrayCache.getByteArray(bufSize, false);
+
+        // getByte(0) needs to return 0x00 when no data has been decompressed.
+        // This requires initializing only one byte, so don't pass "true" as
+        // the second argument in the above arrayCache.getByteArray call.
+        //
+        // Note that LZMA2InputStream calls LZDecoder.reset() before decoding
+        // anything, thus it doesn't break even if this initialization was
+        // missing here. But LZMAInputStream has no reason to call reset().
+        buf[bufSize - 1] = 0x00;
 
         if (presetDict != null) {
             pos = Math.min(presetDict.length, dictSize);

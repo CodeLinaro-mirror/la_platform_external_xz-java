@@ -1,15 +1,13 @@
-/*
- * BCJ filter for SPARC instructions
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.simple;
 
+import org.tukaani.xz.common.ByteArrayView;
+
+// BCJ filter for SPARC instructions
 public final class SPARC implements SimpleFilter {
     private final boolean isEncoder;
     private int pos;
@@ -19,6 +17,7 @@ public final class SPARC implements SimpleFilter {
         pos = startPos;
     }
 
+    @Override
     public int code(byte[] buf, int off, int len) {
         int end = off + len - 4;
         int i;
@@ -26,26 +25,18 @@ public final class SPARC implements SimpleFilter {
         for (i = off; i <= end; i += 4) {
             if ((buf[i] == 0x40 && (buf[i + 1] & 0xC0) == 0x00)
                     || (buf[i] == 0x7F && (buf[i + 1] & 0xC0) == 0xC0)) {
-                int src = ((buf[i] & 0xFF) << 24)
-                          | ((buf[i + 1] & 0xFF) << 16)
-                          | ((buf[i + 2] & 0xFF) << 8)
-                          | (buf[i + 3] & 0xFF);
-                src <<= 2;
+                int src = ByteArrayView.getIntBE(buf, i);
 
-                int dest;
-                if (isEncoder)
-                    dest = src + (pos + i - off);
-                else
-                    dest = src - (pos + i - off);
+                int pc = (pos + i - off) >>> 2;
+                if (!isEncoder)
+                    pc = -pc;
 
-                dest >>>= 2;
-                dest = (((0 - ((dest >>> 22) & 1)) << 22) & 0x3FFFFFFF)
-                       | (dest & 0x3FFFFF) | 0x40000000;
+                int dest = src + pc;
+                dest <<= 9;
+                dest >>= 9;
+                dest = 0x40000000 | (dest & 0x3FFFFFFF);
 
-                buf[i] = (byte)(dest >>> 24);
-                buf[i + 1] = (byte)(dest >>> 16);
-                buf[i + 2] = (byte)(dest >>> 8);
-                buf[i + 3] = (byte)dest;
+                ByteArrayView.setIntBE(buf, i, dest);
             }
         }
 

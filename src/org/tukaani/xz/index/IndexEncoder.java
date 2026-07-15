@@ -1,18 +1,12 @@
-/*
- * IndexEncoder
- *
- * Author: Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 package org.tukaani.xz.index;
 
 import java.io.OutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.zip.CheckedOutputStream;
 import org.tukaani.xz.common.EncoderUtil;
 import org.tukaani.xz.XZIOException;
@@ -25,6 +19,7 @@ public class IndexEncoder extends IndexBase {
         super(new XZIOException("XZ Stream or its Index has grown too big"));
     }
 
+    @Override
     public void add(long unpaddedSize, long uncompressedSize)
             throws XZIOException {
         super.add(unpaddedSize, uncompressedSize);

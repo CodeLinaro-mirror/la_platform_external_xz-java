@@ -1,12 +1,7 @@
-/*
- * LZEncoder
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz.lz;
 
@@ -106,12 +101,12 @@ public abstract class LZEncoder {
      *                          number of bytes that must be available
      *                          after current position + matchLenMax
      *
-     * @param       niceLen     if a match of at least <code>niceLen</code>
-     *                          bytes is found, be happy with it and don't
+     * @param       niceLen     if a match of at least {@code niceLen}
+     *                          bytes is found, be happy with it and
      *                          stop looking for longer matches
      *
      * @param       matchLenMax don't test for matches longer than
-     *                          <code>matchLenMax</code> bytes
+     *                          {@code matchLenMax} bytes
      *
      * @param       mf          match finder ID
      *
@@ -135,13 +130,17 @@ public abstract class LZEncoder {
     }
 
     /**
-     * Creates a new LZEncoder. See <code>getInstance</code>.
+     * Creates a new LZEncoder. See {@code getInstance}.
      */
     LZEncoder(int dictSize, int extraSizeBefore, int extraSizeAfter,
               int niceLen, int matchLenMax, ArrayCache arrayCache) {
         bufSize = getBufSize(dictSize, extraSizeBefore, extraSizeAfter,
                              matchLenMax);
-        buf = arrayCache.getByteArray(bufSize, false);
+
+        // MatchLength.getLen might read and ignore extra bytes
+        // at the end of the buffer.
+        buf = arrayCache.getByteArray(bufSize + MatchLength.getExtraSize(),
+                                      false);
 
         keepSizeBefore = extraSizeBefore + dictSize;
         keepSizeAfter = extraSizeAfter + matchLenMax;
@@ -286,8 +285,8 @@ public abstract class LZEncoder {
     /**
      * Get the number of bytes available, including the current byte.
      * <p>
-     * Note that the result is undefined if <code>getMatches</code> or
-     * <code>skip</code> hasn't been called yet and no preset dictionary
+     * Note that the result is undefined if {@code getMatches} or
+     * {@code skip} hasn't been called yet and no preset dictionary
      * is being used.
      */
     public int getAvail() {
@@ -306,11 +305,11 @@ public abstract class LZEncoder {
     /**
      * Gets the byte from the given backward offset.
      * <p>
-     * The current byte is at <code>0</code>, the previous byte
-     * at <code>1</code> etc. To get a byte at zero-based distance,
-     * use <code>getByte(dist + 1)<code>.
+     * The current byte is at {@code 0}, the previous byte
+     * at {@code 1} etc. To get a byte at zero-based distance,
+     * use {@code getByte(dist + 1)}.
      * <p>
-     * This function is equivalent to <code>getByte(0, backward)</code>.
+     * This function is equivalent to {@code getByte(0, backward)}.
      */
     public int getByte(int backward) {
         return buf[readPos - backward] & 0xFF;
@@ -334,13 +333,7 @@ public abstract class LZEncoder {
      * @return      length of the match; it is in the range [0, lenLimit]
      */
     public int getMatchLen(int dist, int lenLimit) {
-        int backPos = readPos - dist - 1;
-        int len = 0;
-
-        while (len < lenLimit && buf[readPos + len] == buf[backPos + len])
-            ++len;
-
-        return len;
+        return MatchLength.getLen(buf, readPos, dist + 1, 0, lenLimit);
     }
 
     /**
@@ -353,14 +346,8 @@ public abstract class LZEncoder {
      * @return      length of the match; it is in the range [0, lenLimit]
      */
     public int getMatchLen(int forward, int dist, int lenLimit) {
-        int curPos = readPos + forward;
-        int backPos = curPos - dist - 1;
-        int len = 0;
-
-        while (len < lenLimit && buf[curPos + len] == buf[backPos + len])
-            ++len;
-
-        return len;
+        return MatchLength.getLen(buf, readPos + forward, dist + 1,
+                                  0, lenLimit);
     }
 
     /**
@@ -369,7 +356,7 @@ public abstract class LZEncoder {
      * useless for actual encoding since match finder's results should
      * naturally always be valid if it isn't broken.
      *
-     * @param       matches     return value from <code>getMatches</code>
+     * @param       matches     return value from {@code getMatches}
      *
      * @return      true if matches are valid, false if match finder is broken
      */

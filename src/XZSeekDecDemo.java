@@ -1,11 +1,6 @@
-/*
- * XZSeekDecDemo
- *
- * Author: Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 import java.io.*;
 import org.tukaani.xz.*;
@@ -19,8 +14,8 @@ import org.tukaani.xz.*;
  * difference to XZDecDemo is that this will still use the random access code.
  * <p>
  * If one or more of the offset-length pairs are given,
- * for each pair, <code>length</code> number of bytes are
- * decompressed from <code>offset</code>.
+ * for each pair, {@code length} number of bytes are
+ * decompressed from {@code offset}.
  */
 class XZSeekDecDemo {
     public static void main(String[] args) throws Exception {
@@ -52,13 +47,13 @@ class XZSeekDecDemo {
                 System.out.write(buf, 0, size);
         } else {
             for (int i = 1; i < args.length; i += 2) {
-                int pos = Integer.parseInt(args[i]);
-                int len = Integer.parseInt(args[i + 1]);
+                long pos = Long.parseLong(args[i]);
+                long len = Long.parseLong(args[i + 1]);
 
                 in.seek(pos);
 
                 while (len > 0) {
-                    int size = Math.min(len, buf.length);
+                    int size = (int)Math.min(len, buf.length);
                     size = in.read(buf, 0, size);
 
                     if (size == -1) {

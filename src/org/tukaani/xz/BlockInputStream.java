@@ -1,11 +1,6 @@
-/*
- * BlockInputStream
- *
- * Author: Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 package org.tukaani.xz;
 
@@ -78,7 +73,7 @@ class BlockInputStream extends InputStream {
                 buf, 2, headerSize - 6);
 
         try {
-            // Set the maximum valid compressed size. This is overriden
+            // Set the maximum valid compressed size. This is overridden
             // by the value from the Compressed Size field if it is present.
             compressedSizeLimit = (DecoderUtil.VLI_MAX & ~3)
                                   - headerSize - check.getSize();
@@ -122,7 +117,7 @@ class BlockInputStream extends InputStream {
                 throw new UnsupportedOptionsException(
                         "Unsupported options in XZ Block Header");
 
-        // Validate the Blcok Header against the Index when doing
+        // Validate the Block Header against the Index when doing
         // random access reading.
         if (unpaddedSizeInIndex != -1) {
             // Compressed Data must be at least one byte, so if Block Header
@@ -201,10 +196,12 @@ class BlockInputStream extends InputStream {
             filterChain = filters[i].getInputStream(filterChain, arrayCache);
     }
 
+    @Override
     public int read() throws IOException {
         return read(tempBuf, 0, 1) == -1 ? -1 : (tempBuf[0] & 0xFF);
     }
 
+    @Override
     public int read(byte[] buf, int off, int len) throws IOException {
         if (endReached)
             return -1;
@@ -272,10 +269,12 @@ class BlockInputStream extends InputStream {
                     + check.getName() + ") does not match");
     }
 
+    @Override
     public int available() throws IOException {
         return filterChain.available();
     }
 
+    @Override
     public void close() {
         // This puts all arrays, that were allocated from ArrayCache,
         // back to the ArrayCache. The last filter in the chain will

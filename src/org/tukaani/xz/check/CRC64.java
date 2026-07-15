@@ -1,14 +1,11 @@
-/*
- * CRC64
- *
- * Authors: Brett Okken <brett.okken.os@gmail.com>
- *          Lasse Collin <lasse.collin@tukaani.org>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Brett Okken <brett.okken.os@gmail.com>
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
 
 package org.tukaani.xz.check;
+
+import org.tukaani.xz.common.ByteArrayView;
 
 public class CRC64 extends Check {
     private static final long[][] TABLE = new long[4][256];
@@ -59,13 +56,9 @@ public class CRC64 extends Check {
 
     @Override
     public byte[] finish() {
-        long value = ~crc;
-        crc = -1;
-
         byte[] buf = new byte[8];
-        for (int i = 0; i < buf.length; ++i)
-            buf[i] = (byte)(value >> (i * 8));
-
+        ByteArrayView.setLongLE(buf, 0, ~crc);
+        crc = -1;
         return buf;
     }
 }

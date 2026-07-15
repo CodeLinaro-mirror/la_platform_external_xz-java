@@ -1,12 +1,7 @@
-/*
- * LZMAInputStream
- *
- * Authors: Lasse Collin <lasse.collin@tukaani.org>
- *          Igor Pavlov <http://7-zip.org/>
- *
- * This file has been put into the public domain.
- * You can do whatever you want with this file.
- */
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: The XZ for Java authors and contributors
+// SPDX-FileContributor: Lasse Collin <lasse.collin@tukaani.org>
+// SPDX-FileContributor: Igor Pavlov <https://7-zip.org/>
 
 package org.tukaani.xz;
 
@@ -29,7 +24,7 @@ import org.tukaani.xz.lzma.LZMADecoder;
  * cases where it is desired that this class won't read any bytes past
  * the end of the LZMA stream.
  * <p>
- * Even when using <code>BufferedInputStream</code>, the performance tends
+ * Even when using {@code BufferedInputStream}, the performance tends
  * to be worse (maybe 10-20&nbsp;% slower) than with {@link LZMA2InputStream}
  * or {@link XZInputStream} (when the .xz file contains LZMA2-compressed data).
  *
@@ -70,9 +65,8 @@ public class LZMAInputStream extends InputStream {
      * Gets approximate decompressor memory requirements as kibibytes for
      * the given dictionary size and LZMA properties byte (lc, lp, and pb).
      *
-     * @param       dictSize    LZMA dictionary size as bytes, should be
-     *                          in the range [<code>0</code>,
-     *                          <code>DICT_SIZE_MAX</code>]
+     * @param       dictSize    LZMA dictionary size as bytes, should be in
+     *                          the range [{@code 0}, {@code DICT_SIZE_MAX}]
      *
      * @param       propsByte   LZMA properties byte that encodes the values
      *                          of lc, lp, and pb
@@ -80,12 +74,11 @@ public class LZMAInputStream extends InputStream {
      * @return      approximate memory requirements as kibibytes (KiB)
      *
      * @throws      UnsupportedOptionsException
-     *                          if <code>dictSize</code> is outside
-     *                          the range [<code>0</code>,
-     *                          <code>DICT_SIZE_MAX</code>]
+     *                          if {@code dictSize} is outside the
+     *                          range [{@code 0}, {@code DICT_SIZE_MAX}]
      *
      * @throws      CorruptedInputException
-     *                          if <code>propsByte</code> is invalid
+     *                          if {@code propsByte} is invalid
      */
     public static int getMemoryUsage(int dictSize, byte propsByte)
             throws UnsupportedOptionsException, CorruptedInputException {
@@ -108,9 +101,8 @@ public class LZMAInputStream extends InputStream {
      * Gets approximate decompressor memory requirements as kibibytes for
      * the given dictionary size, lc, and lp. Note that pb isn't needed.
      *
-     * @param       dictSize    LZMA dictionary size as bytes, must be
-     *                          in the range [<code>0</code>,
-     *                          <code>DICT_SIZE_MAX</code>]
+     * @param       dictSize    LZMA dictionary size as bytes, must be in
+     *                          the range [{@code 0}, {@code DICT_SIZE_MAX}]
      *
      * @param       lc          number of literal context bits, must be
      *                          in the range [0, 8]
@@ -164,7 +156,7 @@ public class LZMAInputStream extends InputStream {
      *
      * @param       in          input stream from which .lzma data is read;
      *                          it might be a good idea to wrap it in
-     *                          <code>BufferedInputStream</code>, see the
+     *                          {@code BufferedInputStream}, see the
      *                          note at the top of this page
      *
      * @throws      CorruptedInputException
@@ -179,7 +171,7 @@ public class LZMAInputStream extends InputStream {
      *                          file is truncated or perhaps not in
      *                          the .lzma format at all
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      */
     public LZMAInputStream(InputStream in) throws IOException {
         this(in, -1);
@@ -189,12 +181,12 @@ public class LZMAInputStream extends InputStream {
      * Creates a new .lzma file format decompressor without
      * a memory usage limit.
      * <p>
-     * This is identical to <code>LZMAInputStream(InputStream)</code>
-     * except that this also takes the <code>arrayCache</code> argument.
+     * This is identical to {@code LZMAInputStream(InputStream)}
+     * except that this also takes the {@code arrayCache} argument.
      *
      * @param       in          input stream from which .lzma data is read;
      *                          it might be a good idea to wrap it in
-     *                          <code>BufferedInputStream</code>, see the
+     *                          {@code BufferedInputStream}, see the
      *                          note at the top of this page
      *
      *
@@ -212,7 +204,7 @@ public class LZMAInputStream extends InputStream {
      *                          file is truncated or perhaps not in
      *                          the .lzma format at all
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      *
      * @since 1.7
      */
@@ -227,12 +219,11 @@ public class LZMAInputStream extends InputStream {
      *
      * @param       in          input stream from which .lzma data is read;
      *                          it might be a good idea to wrap it in
-     *                          <code>BufferedInputStream</code>, see the
+     *                          {@code BufferedInputStream}, see the
      *                          note at the top of this page
      *
      * @param       memoryLimit memory usage limit in kibibytes (KiB)
-     *                          or <code>-1</code> to impose no
-     *                          memory usage limit
+     *                          or {@code -1} to impose no memory usage limit
      *
      * @throws      CorruptedInputException
      *                          file is corrupt or perhaps not in
@@ -249,7 +240,7 @@ public class LZMAInputStream extends InputStream {
      *                          file is truncated or perhaps not in
      *                          the .lzma format at all
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      */
     public LZMAInputStream(InputStream in, int memoryLimit)
             throws IOException {
@@ -260,17 +251,16 @@ public class LZMAInputStream extends InputStream {
      * Creates a new .lzma file format decompressor with an optional
      * memory usage limit.
      * <p>
-     * This is identical to <code>LZMAInputStream(InputStream, int)</code>
-     * except that this also takes the <code>arrayCache</code> argument.
+     * This is identical to {@code LZMAInputStream(InputStream, int)}
+     * except that this also takes the {@code arrayCache} argument.
      *
      * @param       in          input stream from which .lzma data is read;
      *                          it might be a good idea to wrap it in
-     *                          <code>BufferedInputStream</code>, see the
+     *                          {@code BufferedInputStream}, see the
      *                          note at the top of this page
      *
      * @param       memoryLimit memory usage limit in kibibytes (KiB)
-     *                          or <code>-1</code> to impose no
-     *                          memory usage limit
+     *                          or {@code -1} to impose no memory usage limit
      *
      * @param       arrayCache  cache to be used for allocating large arrays
      *
@@ -289,7 +279,7 @@ public class LZMAInputStream extends InputStream {
      *                          file is truncated or perhaps not in
      *                          the .lzma format at all
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      *
      * @since 1.7
      */
@@ -318,12 +308,17 @@ public class LZMAInputStream extends InputStream {
         if (memoryLimit != -1 && memoryNeeded > memoryLimit)
             throw new MemoryLimitException(memoryNeeded, memoryLimit);
 
+        // While rare, .lzma files with known uncompressed size and EOPM
+        // are valid and do exist. Such files were diagnosed as corrupt
+        // before XZ for Java 1.10, and similarly by XZ Utils before 5.2.6.
+        relaxedEndCondition = true;
+
         initialize(in, uncompSize, propsByte, dictSize, null, arrayCache);
     }
 
     /**
      * Creates a new input stream that decompresses raw LZMA data (no .lzma
-     * header) from <code>in</code>.
+     * header) from {@code in}.
      * <p>
      * The caller needs to know if the "end of payload marker (EOPM)" alias
      * "end of stream marker (EOS marker)" alias "end marker" present.
@@ -355,10 +350,10 @@ public class LZMAInputStream extends InputStream {
      *                          position bits (lp), and position bits (pb)
      *
      * @param       dictSize    dictionary size as bytes, must be in the range
-     *                          [<code>0</code>, <code>DICT_SIZE_MAX</code>]
+     *                          [{@code 0}, {@code DICT_SIZE_MAX}]
      *
      * @throws      CorruptedInputException
-     *                          if <code>propsByte</code> is invalid or
+     *                          if {@code propsByte} is invalid or
      *                          the first input byte is not 0x00
      *
      * @throws      UnsupportedOptionsException
@@ -375,7 +370,7 @@ public class LZMAInputStream extends InputStream {
 
     /**
      * Creates a new input stream that decompresses raw LZMA data (no .lzma
-     * header) from <code>in</code> optionally with a preset dictionary.
+     * header) from {@code in} optionally with a preset dictionary.
      *
      * @param       in          input stream from which LZMA-compressed
      *                          data is read
@@ -388,13 +383,13 @@ public class LZMAInputStream extends InputStream {
      *                          position bits (lp), and position bits (pb)
      *
      * @param       dictSize    dictionary size as bytes, must be in the range
-     *                          [<code>0</code>, <code>DICT_SIZE_MAX</code>]
+     *                          [{@code 0}, {@code DICT_SIZE_MAX}]
      *
-     * @param       presetDict  preset dictionary or <code>null</code>
+     * @param       presetDict  preset dictionary or {@code null}
      *                          to use no preset dictionary
      *
      * @throws      CorruptedInputException
-     *                          if <code>propsByte</code> is invalid or
+     *                          if {@code propsByte} is invalid or
      *                          the first input byte is not 0x00
      *
      * @throws      UnsupportedOptionsException
@@ -403,7 +398,7 @@ public class LZMAInputStream extends InputStream {
      *
      * @throws      EOFException file is truncated or corrupt
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      */
     public LZMAInputStream(InputStream in, long uncompSize, byte propsByte,
                            int dictSize, byte[] presetDict)
@@ -414,10 +409,10 @@ public class LZMAInputStream extends InputStream {
 
     /**
      * Creates a new input stream that decompresses raw LZMA data (no .lzma
-     * header) from <code>in</code> optionally with a preset dictionary.
+     * header) from {@code in} optionally with a preset dictionary.
      * <p>
-     * This is identical to <code>LZMAInputStream(InputStream, long, byte, int,
-     * byte[])</code> except that this also takes the <code>arrayCache</code>
+     * This is identical to {@code LZMAInputStream(InputStream, long, byte,
+     * int, byte[])} except that this also takes the {@code arrayCache}
      * argument.
      *
      * @param       in          input stream from which LZMA-compressed
@@ -431,15 +426,15 @@ public class LZMAInputStream extends InputStream {
      *                          position bits (lp), and position bits (pb)
      *
      * @param       dictSize    dictionary size as bytes, must be in the range
-     *                          [<code>0</code>, <code>DICT_SIZE_MAX</code>]
+     *                          [{@code 0}, {@code DICT_SIZE_MAX}]
      *
-     * @param       presetDict  preset dictionary or <code>null</code>
+     * @param       presetDict  preset dictionary or {@code null}
      *                          to use no preset dictionary
      *
      * @param       arrayCache  cache to be used for allocating large arrays
      *
      * @throws      CorruptedInputException
-     *                          if <code>propsByte</code> is invalid or
+     *                          if {@code propsByte} is invalid or
      *                          the first input byte is not 0x00
      *
      * @throws      UnsupportedOptionsException
@@ -448,7 +443,7 @@ public class LZMAInputStream extends InputStream {
      *
      * @throws      EOFException file is truncated or corrupt
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      *
      * @since 1.7
      */
@@ -462,7 +457,7 @@ public class LZMAInputStream extends InputStream {
 
     /**
      * Creates a new input stream that decompresses raw LZMA data (no .lzma
-     * header) from <code>in</code> optionally with a preset dictionary.
+     * header) from {@code in} optionally with a preset dictionary.
      *
      * @param       in          input stream from which LZMA-compressed
      *                          data is read
@@ -480,9 +475,9 @@ public class LZMAInputStream extends InputStream {
      *                          in the range [0, 4]
      *
      * @param       dictSize    dictionary size as bytes, must be in the range
-     *                          [<code>0</code>, <code>DICT_SIZE_MAX</code>]
+     *                          [{@code 0}, {@code DICT_SIZE_MAX}]
      *
-     * @param       presetDict  preset dictionary or <code>null</code>
+     * @param       presetDict  preset dictionary or {@code null}
      *                          to use no preset dictionary
      *
      * @throws      CorruptedInputException
@@ -490,7 +485,7 @@ public class LZMAInputStream extends InputStream {
      *
      * @throws      EOFException file is truncated or corrupt
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      */
     public LZMAInputStream(InputStream in, long uncompSize,
                            int lc, int lp, int pb,
@@ -502,11 +497,11 @@ public class LZMAInputStream extends InputStream {
 
     /**
      * Creates a new input stream that decompresses raw LZMA data (no .lzma
-     * header) from <code>in</code> optionally with a preset dictionary.
+     * header) from {@code in} optionally with a preset dictionary.
      * <p>
-     * This is identical to <code>LZMAInputStream(InputStream, long, int, int,
-     * int, int, byte[])</code> except that this also takes the
-     * <code>arrayCache</code> argument.
+     * This is identical to {@code LZMAInputStream(InputStream, long, int,
+     * int, int, int, byte[])} except that this also takes the
+     * {@code arrayCache} argument.
      *
      * @param       in          input stream from which LZMA-compressed
      *                          data is read
@@ -524,9 +519,9 @@ public class LZMAInputStream extends InputStream {
      *                          in the range [0, 4]
      *
      * @param       dictSize    dictionary size as bytes, must be in the range
-     *                          [<code>0</code>, <code>DICT_SIZE_MAX</code>]
+     *                          [{@code 0}, {@code DICT_SIZE_MAX}]
      *
-     * @param       presetDict  preset dictionary or <code>null</code>
+     * @param       presetDict  preset dictionary or {@code null}
      *                          to use no preset dictionary
      *
      * @param       arrayCache  cache to be used for allocating large arrays
@@ -536,7 +531,7 @@ public class LZMAInputStream extends InputStream {
      *
      * @throws      EOFException file is truncated or corrupt
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      *
      * @since 1.7
      */
@@ -613,16 +608,13 @@ public class LZMAInputStream extends InputStream {
      * the end of stream (EOS) marker is present. After calling this function,
      * both are allowed.
      * <p>
-     * Note that this doesn't actually check if the EOS marker is present.
-     * This introduces a few minor downsides:
-     * <ul>
-     *   <li>Some (not all!) streams that would have more data than
-     *   the specified uncompressed size, for example due to data corruption,
-     *   will be accepted as valid.</li>
-     *   <li>After <code>read</code> has returned <code>-1</code> the
-     *   input position might not be at the end of the stream (too little
-     *   input may have been read).</li>
-     * </ul>
+     * This feature was intrudced in XZ for Java 1.9 but it was more relaxed
+     * than it needed to be. It didn't actually check if the EOS marker was
+     * present, which made error detection slightly weaker than it needed
+     * to be. It also meant that after {@code read} had returned
+     * {@code -1}, the input position might not have been at
+     * the end of the stream (too little input may have been read).
+     * These problems were fixed in XZ for Java 1.10.
      * <p>
      * This should be called after the constructor before reading any data
      * from the stream. This is a separate function because adding even more
@@ -637,11 +629,11 @@ public class LZMAInputStream extends InputStream {
     /**
      * Decompresses the next byte from this input stream.
      * <p>
-     * Reading lots of data with <code>read()</code> from this input stream
-     * may be inefficient. Wrap it in <code>java.io.BufferedInputStream</code>
+     * Reading lots of data with {@code read()} from this input stream
+     * may be inefficient. Wrap it in {@code java.io.BufferedInputStream}
      * if you need to read lots of data one byte at a time.
      *
-     * @return      the next decompressed byte, or <code>-1</code>
+     * @return      the next decompressed byte, or {@code -1}
      *              to indicate the end of the compressed stream
      *
      * @throws      CorruptedInputException
@@ -651,8 +643,9 @@ public class LZMAInputStream extends InputStream {
      * @throws      EOFException
      *                          compressed input is truncated or corrupt
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      */
+    @Override
     public int read() throws IOException {
         return read(tempBuf, 0, 1) == -1 ? -1 : (tempBuf[0] & 0xFF);
     }
@@ -660,16 +653,16 @@ public class LZMAInputStream extends InputStream {
     /**
      * Decompresses into an array of bytes.
      * <p>
-     * If <code>len</code> is zero, no bytes are read and <code>0</code>
-     * is returned. Otherwise this will block until <code>len</code>
+     * If {@code len} is zero, no bytes are read and {@code 0}
+     * is returned. Otherwise this will block until {@code len}
      * bytes have been decompressed, the end of the LZMA stream is reached,
      * or an exception is thrown.
      *
      * @param       buf         target buffer for uncompressed data
-     * @param       off         start offset in <code>buf</code>
+     * @param       off         start offset in {@code buf}
      * @param       len         maximum number of uncompressed bytes to read
      *
-     * @return      number of bytes read, or <code>-1</code> to indicate
+     * @return      number of bytes read, or {@code -1} to indicate
      *              the end of the compressed stream
      *
      * @throws      CorruptedInputException
@@ -678,8 +671,9 @@ public class LZMAInputStream extends InputStream {
      *
      * @throws      EOFException compressed input is truncated or corrupt
      *
-     * @throws      IOException may be thrown by <code>in</code>
+     * @throws      IOException may be thrown by {@code in}
      */
+    @Override
     public int read(byte[] buf, int off, int len) throws IOException {
         if (off < 0 || len < 0 || off + len < 0 || off + len > buf.length)
             throw new IndexOutOfBoundsException();
@@ -745,13 +739,65 @@ public class LZMAInputStream extends InputStream {
                 }
 
                 if (endReached) {
-                    // Checking these helps a lot when catching corrupt
-                    // or truncated .lzma files. LZMA Utils doesn't do
-                    // the second check and thus it accepts many invalid
-                    // files that this implementation and XZ Utils don't.
-                    if (lz.hasPending() || (!relaxedEndCondition
-                                            && !rc.isFinished()))
+                    // If the last LZMA symbol was a match, there could be
+                    // pending bytes waiting to be repeated. In that case
+                    // the observed uncompressed size of the LZMA stream
+                    // doesn't equal the known uncompressed size and the
+                    // file is corrupt.
+                    if (lz.hasPending())
                         throw new CorruptedInputException();
+
+                    // If the range decoder is in the finished state, there
+                    // is nothing more to do. LZMA Utils doesn't do this
+                    // check and thus it accepts many invalid files that
+                    // this implementation and XZ Utils don't.
+                    if (!rc.isFinished()) {
+                        // If uncompressed size is unknown: We must have
+                        // gotten here because the end marker was detected.
+                        // In that case the range decoder should have been
+                        // in the finished state. Since it wasn't, the input
+                        // is corrupt.
+                        //
+                        // If uncompressed size is known but the end marker
+                        // isn't allowed, the input is corrupt.
+                        if (remainingSize == -1 || !relaxedEndCondition)
+                            throw new CorruptedInputException();
+
+                        // Check if the end marker is present. We need to
+                        // allow the decoder to attempt to decode one more
+                        // output byte but it shouldn't produce any. Instead,
+                        // we should get an exception indicating that the
+                        // end marker was detected.
+                        lz.setLimit(1);
+
+                        boolean endMarkerDetected = false;
+
+                        try {
+                            lzma.decode();
+                        } catch (CorruptedInputException e) {
+                            if (!lzma.endMarkerDetected())
+                                throw e;
+
+                            endMarkerDetected = true;
+
+                            // The exception makes lzma.decode() miss the last
+                            // range decoder normalization, so do it here.
+                            rc.normalize();
+                        }
+
+                        // The end marker must have been detected.
+                        // The range decoder must be in the finished
+                        // state after the above normalization.
+                        if (!endMarkerDetected || !rc.isFinished())
+                            throw new CorruptedInputException();
+
+                        // lzma.decode() doesn't attempt to decode more input
+                        // if there is no output space available. Since it
+                        // just decoded the end marker, the one byte of output
+                        // space from lz.setLimit(1) cannot have been consumed.
+                        assert !lz.hasPending();
+                        assert lz.hasSpace();
+                    }
 
                     putArraysToCache();
                     return size == 0 ? -1 : size;
@@ -774,11 +820,12 @@ public class LZMAInputStream extends InputStream {
     }
 
     /**
-     * Closes the stream and calls <code>in.close()</code>.
+     * Closes the stream and calls {@code in.close()}.
      * If the stream was already closed, this does nothing.
      *
-     * @throws  IOException if thrown by <code>in.close()</code>
+     * @throws  IOException if thrown by {@code in.close()}
      */
+    @Override
     public void close() throws IOException {
         if (in != null) {
             putArraysToCache();
